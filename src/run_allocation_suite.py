@@ -10,6 +10,7 @@ RUNS = {
     "beta_hi": ["--beta-scale", "1.145"],
     "cand_history": ["--cand-mode", "history"],
     "min5": ["--min-size", "5"],
+    "within": ["--beta-scale", "0.658", "--tarmac-coefs", "0.0047,0.0062,0.0236,0.0564"],
 }
 
 if __name__ == "__main__":

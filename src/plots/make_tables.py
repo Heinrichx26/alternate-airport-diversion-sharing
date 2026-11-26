@@ -93,7 +93,8 @@ lines += ["\\bottomrule", "\\end{tabular}"]
 write("tab_policy.tex", lines)
 
 settings = [("Main setting", "main"), ("Elasticity $-2$ s.e.", "beta_lo"), ("Elasticity $+2$ s.e.", "beta_hi"),
-            ("Wider candidate set", "cand_history"), ("Events with $\\ge$5 flights", "min5")]
+            ("Wider candidate set", "cand_history"), ("Events with $\\ge$5 flights", "min5"),
+            ("Response within event and alternate", "within")]
 lines = ["\\begin{tabular}{lccccccc}", "\\toprule",
          " & & \\multicolumn{2}{c}{Shared information} & \\multicolumn{2}{c}{Cap $K=4$} & \\multicolumn{2}{c}{Priced, $\\lambda=1{,}200$}\\\\",
          "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}",
@@ -143,4 +144,43 @@ for _, r in size.iterrows():
     lines.append(" & ".join(vals) + "\\\\")
 lines += ["\\bottomrule", "\\end{tabular}"]
 write("tab_bench_size.tex", lines)
+rob = json.load(open(os.path.join(RES, "robustness", "estimates.json"), encoding="utf-8"))
+gkeys = ["ground_main", "ground_timing", "ground_event_alt", "ground_2024", "ground_2025"]
+rkeys = ["risk_main", "risk_timing", "risk_event_alt", "risk_2024", "risk_2025"]
+lines = ["\\begin{tabular}{lccccc}", "\\toprule",
+         " & (1) Main & (2) Timing & (3) Event $\\times$ alternate & (4) 2024 & (5) 2025\\\\", "\\midrule",
+         "\\multicolumn{6}{l}{Log total tarmac time}\\\\"]
+c, s = zip(*[cell(rob[k], "log_load", bold=True) for k in gkeys])
+lines += ["$\\ln(1+n_i)$ & " + " & ".join(c) + "\\\\", " & " + " & ".join(s) + "\\\\", "\\midrule",
+          "\\multicolumn{6}{l}{Longest tarmac period $\\ge$2 h (pp)}\\\\"]
+for key, label in zip(["load_b0", "load_b1", "load_b2", "load_b3"], ["Load 1", "Load 2--3", "Load 4--7", "Load $\\ge$8"]):
+    parts = [cell(rob[k], key, scale=100, digits=2, bold=key == "load_b3") for k in rkeys]
+    lines.append(label + " & " + " & ".join(f"{a} {b}" for a, b in parts) + "\\\\")
+lines += ["\\midrule", "Flights & " + " & ".join(f"{rob[k]['n']:,}" for k in gkeys) + "\\\\", "\\bottomrule", "\\end{tabular}"]
+write("tab_ident.tex", lines)
+
+rel = pd.read_csv(os.path.join(RES, "reliability_metrics.csv")).set_index(["rule", "metric"])
+rows = [("Observed", "observed"), ("Static ranking", "static"), ("Least-loaded choice", "leastload"),
+        ("Capacity-limited assignment, $K=4$", "central4"), ("Acceptance cap $K=4$", "cap4"),
+        ("Shared load information", "informed"), ("Exact optimum, $\\lambda=0$", "opt0"),
+        ("Priced acceptance, $\\lambda=1{,}200$", "priced1200"), ("Exact optimum, $\\lambda=1{,}200$", "opt1200"),
+        ("Priced acceptance, $\\lambda=3{,}000$", "priced3000"), ("Exact optimum, $\\lambda=3{,}000$", "opt3000")]
+
+
+def rcell(rule, metric, scale, digits, bold):
+    r = rel.loc[(rule, metric)]
+    text = f"{scale * r.estimate:.{digits}f}"
+    if bold:
+        text = f"\\textbf{{{text}}}"
+    return text + f" [{scale * r.lo95:.{digits}f}, {scale * r.hi95:.{digits}f}]"
+
+
+lines = ["\\begin{tabular}{lccc}", "\\toprule",
+         "Rule & $P_{\\ge 1}$ (\\%) & $\\mathrm{CVaR}_{0.9}(R_e)$ & Events with $R_e\\ge0.5$ (\\%)\\\\", "\\midrule"]
+for label, key in rows:
+    b = key in {"priced1200", "priced3000"}
+    lines.append(" & ".join([label, rcell(key, "p_any", 100, 1, b), rcell(key, "cvar90", 1, 2, b),
+                             f"{100 * rel.loc[(key, 'share_ge_half')].estimate:.1f}"]) + "\\\\")
+lines += ["\\bottomrule", "\\end{tabular}"]
+write("tab_rel.tex", lines)
 print("tables written")

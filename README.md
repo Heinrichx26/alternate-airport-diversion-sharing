@@ -49,11 +49,13 @@ python src/benchmark.py --max-events 2 --time-limit 5 --out smoke_bench
 | Result in the article | Program | Output |
 |---|---|---|
 | Diversion events, UTC times, alternate loads | `src/prepare.py` | `data/processed/diversions_prepared.csv.gz` |
-| Load response of tarmac time and tarmac-delay risk (Tables 3-4, Fig. 2) | `src/congestion.py` | `results/congestion/` |
+| Load response of tarmac time and tarmac-delay risk (Tables 3-4, Fig. 2a-b) | `src/congestion.py` | `results/congestion/` |
+| Identification checks and 2024-to-2025 out-of-sample test (Table 5, Fig. 2c) | `src/robustness.py` | `results/robustness/` |
 | Descriptive statistics and concentration thresholds (Table 2, Fig. 3) | `src/describe.py` | `results/describe/` |
 | Numerical check of the propositions (Supplementary Section S2) | `src/theory_check.py` | `results/theory/` |
-| Allocation rules and sensitivity settings (Tables 5 and 7, Fig. 4) | `src/run_allocation_suite.py`, then `src/summarize_allocation.py` | `results/alloc_*/`, `results/allocation_summary.csv` |
-| Method families and exact optima (Table 6, Supplementary Table S1) | `src/benchmark.py`, then `src/summarize_benchmark.py` | `results/benchmark/`, `results/benchmark_*.csv`, `results/benchmark_stats.json` |
+| Allocation rules and sensitivity settings (Tables 6 and 9, Fig. 4) | `src/run_allocation_suite.py`, then `src/summarize_allocation.py` | `results/alloc_*/`, `results/allocation_summary.csv` |
+| Method families and exact optima (Tables 7-8, Supplementary Table S1) | `src/benchmark.py`, then `src/summarize_benchmark.py` | `results/benchmark/`, `results/benchmark_*.csv`, `results/benchmark_stats.json` |
+| Event-level reliability (Table 8) | `src/reliability_metrics.py` (reads saved event tables) | `results/reliability_metrics.csv` |
 
 `src/benchmark.py` writes one record per event under `results/benchmark/chunks/` and resumes from
 existing records. Each exact solve is limited to 120 s by default.

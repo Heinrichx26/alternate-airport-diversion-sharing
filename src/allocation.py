@@ -236,6 +236,7 @@ def main():
     parser.add_argument("--dist-slack-km", type=float, default=100)
     parser.add_argument("--dist-ratio", type=float, default=1.25)
     parser.add_argument("--beta-scale", type=float, default=1.0)
+    parser.add_argument("--tarmac-coefs", default="")
     parser.add_argument("--cand-mode", choices=["window", "history"], default="window")
     parser.add_argument("--workers", type=int, default=0)
     parser.add_argument("--caps", default="2,3,4,6,8")
@@ -245,6 +246,8 @@ def main():
     div = pd.read_csv(os.path.join(PROC, "diversions_prepared.csv.gz"), parse_dates=["on_utc"], low_memory=False)
     airports = pd.read_csv(os.path.join(PROC, "airports_used.csv"), index_col=0)
     model = fit_model(div)
+    if args.tarmac_coefs:
+        model["tarmac"] = [float(v) for v in args.tarmac_coefs.split(",")]
     beta_load = model["beta"]["log_load"] * args.beta_scale
     tasks = build_inputs(div, airports, model, args.min_size, args.max_events, args.dist_slack_km, args.dist_ratio,
                          args.cand_mode)
