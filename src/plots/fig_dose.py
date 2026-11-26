@@ -4,43 +4,50 @@ import os
 
 import numpy as np
 
-from common import RES, plt, save
+from common import BLUE, LIGHT, NAVY, ORANGE, RES, SAND, SKY, panel, plt, save
 
 est = json.load(open(os.path.join(RES, "congestion", "estimates.json"), encoding="utf-8"))
-labels = ["1", "2–3", "4–7", "≥8"]
-x = np.arange(4)
-fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.45))
-coef = np.array([est["bins"][f"load_b{k}"]["coef"] for k in range(4)])
-se = np.array([est["bins"][f"load_b{k}"]["se"] for k in range(4)])
-mid, lo, hi = (np.exp(v) - 1 for v in (coef, coef - 1.96 * se, coef + 1.96 * se))
-axes[0].errorbar(x, 100 * mid, yerr=[100 * (mid - lo), 100 * (hi - mid)], fmt="o-", color="black", capsize=3, ms=4)
-axes[0].set_ylabel("Change in total tarmac time (%)")
-axes[0].set_title("(a) Total tarmac time", fontsize=9)
-for key, style, name in [("risk_tarmac_2h", "o-", "≥ 2 h"), ("risk_tarmac_3h", "s--", "≥ 3 h")]:
-    c = np.array([est[key][f"load_b{k}"]["coef"] for k in range(4)])
-    s = np.array([est[key][f"load_b{k}"]["se"] for k in range(4)])
-    axes[1].errorbar(x, 100 * c, yerr=196 * s, fmt=style, color="black", capsize=3, ms=4,
-                     mfc="white" if "3h" in key else "black", label=name)
-axes[1].axhline(0, color="grey", lw=0.6)
-axes[1].set_ylabel("Change in probability (pp)")
-axes[1].set_title("(b) Longest tarmac period", fontsize=9)
-axes[1].legend(frameon=False, loc="upper left")
-for ax in axes[:2]:
-    ax.set_xticks(x, labels)
-    ax.set_xlabel("Diverted arrivals in previous 60 min")
 rob = json.load(open(os.path.join(RES, "robustness", "estimates.json"), encoding="utf-8"))
+labels = ["0", "1", "2–3", "4–7", "≥8"]
+x = np.arange(5)
+fig, axes = plt.subplots(1, 3, figsize=(7.1, 2.25), gridspec_kw={"wspace": 0.38})
+
+ax = axes[0]
+coef = np.r_[0, [est["bins"][f"load_b{k}"]["coef"] for k in range(4)]]
+se = np.r_[0, [est["bins"][f"load_b{k}"]["se"] for k in range(4)]]
+mid, lo, hi = (100 * (np.exp(v) - 1) for v in (coef, coef - 1.96 * se, coef + 1.96 * se))
+ax.bar(x, mid, width=0.6, color=SKY, edgecolor=BLUE, lw=0.6, zorder=2)
+ax.errorbar(x[1:], mid[1:], yerr=[mid[1:] - lo[1:], hi[1:] - mid[1:]], fmt="none", ecolor=NAVY, elinewidth=0.8,
+            capsize=2, zorder=3)
+ax.set_ylabel("Total tarmac time (%)")
+panel(ax, "a")
+
+ax = axes[1]
+for key, color, fill, name in [("risk_tarmac_2h", NAVY, SKY, "≥ 2 h"), ("risk_tarmac_3h", ORANGE, SAND, "≥ 3 h")]:
+    c = 100 * np.r_[0, [est[key][f"load_b{k}"]["coef"] for k in range(4)]]
+    s = 100 * np.r_[0, [est[key][f"load_b{k}"]["se"] for k in range(4)]]
+    ax.fill_between(x, c - 1.96 * s, c + 1.96 * s, color=fill, alpha=0.5, lw=0, zorder=1)
+    ax.plot(x, c, "-o", color=color, ms=3, mfc="white", mew=1.0, zorder=3, label=name)
+ax.axhline(0, color="#999999", lw=0.5)
+ax.set_yticks([0, 4, 8, 12, 16])
+ax.legend(loc="upper left")
+ax.set_ylabel("Longest tarmac period (pp)")
+panel(ax, "b")
+
+ax = axes[2]
 cal = rob["oos_2024_to_2025"]["calibration"]
-xc = np.arange(len(cal))
-obs = np.array([c["observed"] for c in cal])
+obs = 100 * np.array([c["observed"] for c in cal])
 num = np.array([c["n"] for c in cal])
-err = 196 * np.sqrt(obs * (1 - obs) / num)
-axes[2].errorbar(xc, 100 * obs, yerr=err, fmt="o", color="black", capsize=3, ms=4, label="Observed")
-axes[2].plot(xc, [100 * c["predicted"] for c in cal], "s-", color="black", mfc="white", ms=4, label="Predicted with load")
-axes[2].plot(xc, [100 * c["predicted_without"] for c in cal], "^:", color="grey", ms=4, label="Predicted without load")
-axes[2].set_xticks(xc, ["0"] + labels)
-axes[2].set_xlabel("Diverted arrivals in previous 60 min")
-axes[2].set_ylabel("Share with period ≥ 2 h (%)")
-axes[2].set_title("(c) 2025 flights, 2024 estimates", fontsize=9)
-axes[2].legend(frameon=False, loc="upper left", fontsize=7)
-fig.tight_layout()
+err = 196 * np.sqrt(obs / 100 * (1 - obs / 100) / num)
+ax.bar(x, obs, width=0.6, color=LIGHT, edgecolor="#9aa5b1", lw=0.6, zorder=2, label="Observed")
+ax.errorbar(x, obs, yerr=err, fmt="none", ecolor="#7d8995", elinewidth=0.8, capsize=2, zorder=3)
+ax.plot(x, [100 * c["predicted"] for c in cal], "-o", color=NAVY, ms=3, zorder=4, label="With load")
+ax.plot(x, [100 * c["predicted_without"] for c in cal], "--s", color=ORANGE, ms=2.8, mfc="white", mew=1.0, zorder=4,
+        label="Without load")
+ax.legend(loc="upper left")
+ax.set_ylabel("Share ≥ 2 h in 2025 (%)")
+panel(ax, "c")
+for ax in axes:
+    ax.set_xticks(x, labels)
+fig.supxlabel("Diverted arrivals at the alternate in the previous 60 min", fontsize=8, y=-0.05)
 save(fig, "dose_response")
