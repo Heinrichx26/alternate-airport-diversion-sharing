@@ -1,0 +1,60 @@
+{
+  "events": 637,
+  "flights": 13272,
+  "opt0": {
+    "optimal_events": 543,
+    "optimal_flights": 9506,
+    "statuses": {
+      "Optimal": 543,
+      "Time limit reached": 92,
+      "Memory": 2
+    },
+    "rule_over_opt_solved": 0.005220309173988191,
+    "rule_over_opt_solved_max_event": 0.027112549613703685,
+    "rule_over_opt_solved_share_exact": 0.22467771639042358,
+    "rule_over_best_all": 0.004510467956670983,
+    "rule_over_best_unsolved": 0.0029538617989126603,
+    "rule_over_bound_all": 0.02592779361899722,
+    "max_n_solved": 71,
+    "min_n_unsolved": 18
+  },
+  "opt1200": {
+    "optimal_events": 521,
+    "optimal_flights": 8686,
+    "statuses": {
+      "Optimal": 521,
+      "Time limit reached": 116
+    },
+    "rule_over_opt_solved": 0.026305675728681477,
+    "rule_over_opt_solved_max_event": 0.1714833023773259,
+    "rule_over_opt_solved_share_exact": 0.10556621880998081,
+    "rule_over_best_all": 0.022935029880231994,
+    "rule_over_best_unsolved": 0.01757599809068089,
+    "rule_over_bound_all": 0.07432144835682664,
+    "max_n_solved": 71,
+    "min_n_unsolved": 16
+  },
+  "opt3000": {
+    "optimal_events": 534,
+    "optimal_flights": 9001,
+    "statuses": {
+      "Optimal": 534,
+      "Time limit reached": 103
+    },
+    "rule_over_opt_solved": 0.05043308410177616,
+    "rule_over_opt_solved_max_event": 0.3084116630748601,
+    "rule_over_opt_solved_share_exact": 0.07865168539325842,
+    "rule_over_best_all": 0.042556542140106846,
+    "rule_over_best_unsolved": 0.028823246943976644,
+    "rule_over_bound_all": 0.12023843289528191,
+    "max_n_solved": 71,
+    "min_n_unsolved": 19
+  },
+  "central4": {
+    "statuses": {
+      "Optimal": 602,
+      "Time limit reached": 30,
+      "Memory": 5
+    }
+  }
+}
