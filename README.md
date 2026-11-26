@@ -1,7 +1,7 @@
 # Sharing a mass flight diversion among alternate airports
 
 Analysis code, processed public inputs and numerical results for the article
-**How should alternate airports share a mass flight diversion? Congestion, tarmac-delay risk and load-dependent acceptance**
+**Sharing mass flight diversions among alternate airports: Congestion-induced tarmac-delay risk and load-dependent acceptance**
 (Yanhong Lu, Yuxian Du, Zhaoxin Chen, Tao Wen).
 
 The code measures how the number of diverted arrivals at an alternate airport changes tarmac time and
