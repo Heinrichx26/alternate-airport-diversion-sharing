@@ -1,0 +1,15 @@
+{
+  "strict_pairs": 11474,
+  "departure_reversed": 4964,
+  "forecast_reversed": 3725,
+  "same_departure": 69,
+  "same_forecast": 134,
+  "n": 6943,
+  "median_error": -10.0,
+  "median_absolute": 22.0,
+  "mean_absolute": 28.532766815497624,
+  "late": 733,
+  "ground_mean": 62.67636468385424,
+  "ground_predicted": 59.33220615451738,
+  "ground_mae": 30.076254942134007
+}

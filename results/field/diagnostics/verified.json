@@ -1,0 +1,43 @@
+{
+  "fixed_equal": 15885,
+  "large": 6943,
+  "different_choices": 1394,
+  "record": {
+    "pairs": 12236.0,
+    "cross": 1860.0,
+    "n_high": 1209,
+    "flight": 29.814889158186784,
+    "ground": 59.33220615451738
+  },
+  "linear10": {
+    "pairs": 9918.0,
+    "cross": 1130.0,
+    "n_high": 691,
+    "flight": 26.634913271391962,
+    "ground": 58.48520146642688,
+    "switch": 624,
+    "later": 1694,
+    "tied": 168,
+    "offered": 2348,
+    "flights": 1158
+  },
+  "pairs": {
+    "pairs": 9151.5,
+    "cross": 1104.5,
+    "n_high": 568,
+    "flight": 27.30117998116579,
+    "ground": 58.02460257011267,
+    "switch": 747,
+    "later": 865,
+    "tied": 68,
+    "offered": 2357,
+    "flights": 715
+  },
+  "cap": {
+    "pairs": 9592.5,
+    "cross": 1353.5,
+    "n_high": 547,
+    "flight": 29.189234526249482,
+    "ground": 58.47308878368905
+  }
+}

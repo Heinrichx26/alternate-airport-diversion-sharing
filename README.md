@@ -1,79 +1,37 @@
-# Sharing a mass flight diversion among alternate airports
+# Sharing mass flight diversions among alternate airports
 
-Analysis code, processed public inputs and numerical results for the article
-**Sharing mass flight diversions among alternate airports: Congestion-induced tarmac-delay risk and load-dependent acceptance**
-(Yanhong Lu, Zhaoxin Chen, Yuxian Du, Tao Wen).
+**Arrival commitments and the risk of prolonged tarmac waits**  
+Yanhong Lu, Zhaoxin Chen, Yuxian Du and Tao Wen
 
-The code measures how the number of diverted arrivals at an alternate airport changes tarmac time and
-the probability of long tarmac delays, checks the allocation propositions numerically, and compares
-allocation rules for diverted flights with the exact optimum of each diversion event.
+[Release v2.0.0](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/releases/tag/v2.0.0) contains the code, public data extracts and results for the 2024–2026 analysis. Download `Research_Materials.zip` for the standalone reproduction package. In the repository, use `src/field/`, `data/field/` and `results/field/`. The earlier 2024–2025 analysis and its instructions remain available in [v1.0.0](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/tree/v1.0.0).
 
-## Setup
+The 2024 records inform airport selection, the 2025 records inform the outcome models, and January through September 2026 provides the temporal evaluation. Of 15,885 retained diversions in 2026, 6,943 belonged to 313 waves with at least ten flights. Recorded waits are observed outcomes. The policy comparisons use hypothetical revisions to recorded airport and landing-time proposals.
 
-Use Python 3.11 or later, from the repository root:
+## Quick start
+
+Use Python 3.11 in an activated virtual environment. Run these commands from the repository root or the directory containing the extracted `README.md`:
 
 ```bash
-python -m venv .venv
 python -m pip install -r requirements.txt
+python src/field/exhibits.py
 ```
 
-`requirements.txt` records the versions used to check this release. The exact optima use the
-open-source HiGHS solver through `highspy`.
+The analysis works offline after installation. The second command regenerates three figures as PDF and SVG files and ten numerical tables as LaTeX files under `article/Strengthened/Source/`. It reads saved results only. To inspect the primary comparison directly, open `results/field/test_run/changes.csv` and `results/field/test_run/contrasts.csv`. Run calculations in a working copy to retain the original output files for comparison.
 
-## Data
+## Reproduction
 
-| Input | Source | Location |
-|---|---|---|
-| Monthly on-time performance records, January 2024 to December 2025 | Bureau of Transportation Statistics, Reporting Carrier On-Time Performance (1987-present), https://www.transtats.bts.gov/ | `data/processed/` (extracted tables) |
-| Airport coordinates | OurAirports, https://ourairports.com/data/ | `data/raw/airports/airports.csv` |
+1. `python src/field/exhibits.py` generates all three vector statistical figures and the tables directly from saved results, including the archived 200 refits. It does not run the replay.
+2. `python src/field/confirm.py --skip-refit` verifies month coverage, checks sequential choices and prediction consistency on a development prefix, runs the small comparison with two refits and reproduces the main temporal evaluation, 50 repetitions of each sampling rule and 4,000 resamples per grouping. Run `python src/field/confirm.py` without that option to repeat the 200 day-weighted fits and assignments as well. The full version can take several minutes.
+3. `python src/field/diagnostics.py --smoke` then `python src/field/diagnostics.py` checks order changes, subsequent arrivals, intercept calibration and timing perturbations. `python src/field/alternatives.py --smoke` then `python src/field/alternatives.py` evaluates ten-minute batches, stricter options and upper tails. `python src/field/clock_check.py --smoke` then `python src/field/clock_check.py` reconstructs the exploratory clock from departure information. It generates `results/field/clock` with paired contrasts and counts of late recommendations. Re-run `python src/field/exhibits.py` to update the exhibits.
+4. To reproduce the exploratory 2025 calculations, run `python src/field/study.py development` after step 2. The 2025 outcome estimates use the same year; the main evaluation uses the later period. Timing errors, the departure-based clock, directional checks, the half-year intercept adjustment, joint batches, strict eligibility and tail means are supplementary analyses.
 
-The monthly BTS files are about 0.6 GB in total and are not stored here. `src/extract_bts.py`
-rebuilds the three extracted tables from downloaded monthly ZIP or CSV files:
+## Files and units
 
-```bash
-python src/extract_bts.py --sources "path/to/On_Time_Reporting_*.zip"
-```
+- `data/field/inputs.csv.gz`: service date, carrier, flight number, origin, planned destination, departure clock, alternate landing count, first alternate, wheels-on and wheels-off clocks, total and longest tarmac minutes. Local clocks follow the reporting data's hour-minute convention. `stations.csv` gives airport identifiers, coordinates in degrees and time zones. The input extract precedes the analytic screens in Table 2.
+- Sources: https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ and https://ourairports.com/data/ . The 2026 archive locations, raw row and day counts and SHA-256 checksums are in `data/field/manifest.json`. `fetch.py` documents the 2026 extraction. The offline starting point is the supplied consolidated extract. The optional `--stage` switch is for reconstruction from upstream data and requires monthly extracts, the earlier diversion source, full airport list and timezonefinder outside this archive. Leave this switch off for the analysis here.
+- `results/field/test_run`: `policies.csv` holds sums for each rule and setting, `changes.csv` differences versus the recorded plan per flight (waits per 1,000 and high load in percentage points), `events.csv` separate large-wave sums and `contrasts.csv` paired intervals. Probability, change and high-load differences in the contrasts file are scaled per 1,000; time and weighted pairs are per flight. The prediction tables describe recorded flights only. `gradient.csv` uses proportions for the waiting outcome and logarithms for tarmac duration.
+- `results/field/refit_run/refits.csv`: seed and rule, with paired differences from the recorded sequence for each draw. `diagnostics` and `alternatives` contain the additional analyses. Paired errors in the timing check are shared across rules. `SHA256SUMS.txt` describes the original files before re-execution.
 
-## Smoke checks
+## Attribution
 
-Run these before any full calculation:
-
-```bash
-python src/theory_check.py
-python src/allocation.py --max-events 4 --out smoke_alloc
-python src/benchmark.py --max-events 2 --time-limit 5 --out smoke_bench
-```
-
-## Calculation map
-
-| Result in the article | Program | Output |
-|---|---|---|
-| Diversion events, UTC times, alternate loads | `src/prepare.py` | `data/processed/diversions_prepared.csv.gz` |
-| Load response of tarmac time and tarmac-delay risk (Tables 3-4, Fig. 2a-b) | `src/congestion.py` | `results/congestion/` |
-| Identification checks and 2024-to-2025 out-of-sample test (Table 5, Fig. 2c) | `src/robustness.py` | `results/robustness/` |
-| Descriptive statistics and concentration thresholds (Table 2, Fig. 3) | `src/describe.py` | `results/describe/` |
-| Numerical check of the propositions (Supplementary Section S2) | `src/theory_check.py` | `results/theory/` |
-| Allocation rules and sensitivity settings (Tables 6 and 9, Fig. 4) | `src/run_allocation_suite.py`, then `src/summarize_allocation.py` | `results/alloc_*/`, `results/allocation_summary.csv` |
-| Method families and exact optima (Tables 7-8, Supplementary Table S1) | `src/benchmark.py`, then `src/summarize_benchmark.py` | `results/benchmark/`, `results/benchmark_*.csv`, `results/benchmark_stats.json` |
-| Event-level reliability (Table 8) | `src/reliability_metrics.py` (reads saved event tables) | `results/reliability_metrics.csv` |
-
-`src/benchmark.py` writes one record per event under `results/benchmark/chunks/` and resumes from
-existing records. Each exact solve is limited to 120 s by default.
-
-## Figures and tables
-
-The plotting scripts read only the saved results and do not rerun the experiments:
-
-```bash
-cd src/plots
-python fig_dose.py
-python fig_threshold.py
-python fig_frontier.py
-python make_tables.py
-```
-
-Figures are written to `figures/` and LaTeX tables to `tables/`.
-
-## Licence
-
-The code is released under the MIT License. Third-party data are described in `THIRD_PARTY_NOTICES.md`.
+Flight data come from the US Bureau of Transportation Statistics, Reporting Carrier On-Time Performance. Airport locations come from OurAirports. Time zone identifiers were assigned from coordinates using `timezonefinder` 6.5.9, based on [Timezone Boundary Builder](https://github.com/evansiroky/timezone-boundary-builder) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [repository licence](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/blob/v2.0.0/LICENSE) applies to the code. Third-party data retain their respective terms.
