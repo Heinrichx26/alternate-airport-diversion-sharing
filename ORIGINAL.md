@@ -3,13 +3,13 @@
 **Arrival commitments and the risk of prolonged tarmac waits**  
 Yanhong Lu, Zhaoxin Chen, Yuxian Du and Tao Wen
 
-[Release v2.0.0](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/releases/tag/v2.0.0) contains the code, public data extracts and results for the 2024–2026 analysis. Download `Research_Materials.zip` for the standalone reproduction package. In the repository, use `src/field/`, `data/field/` and `results/field/`. The earlier 2024–2025 analysis and its instructions remain available in [v1.0.0](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/tree/v1.0.0).
+The 2024–2026 arrival-count analysis uses the [code](src/field/), [public data extracts](data/field/) and [results](results/field/) in this repository.
 
 The 2024 records inform airport selection, the 2025 records inform the outcome models, and January through September 2026 provides the temporal evaluation. Of 15,885 retained diversions in 2026, 6,943 belonged to 313 waves with at least ten flights. Recorded waits are observed outcomes. The policy comparisons use hypothetical revisions to recorded airport and landing-time proposals.
 
 ## Quick start
 
-Use Python 3.11 in an activated virtual environment. Run these commands from the repository root or the directory containing the extracted `README.md`:
+Use Python 3.11 in an activated virtual environment. Run these commands from the repository root:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -34,4 +34,4 @@ The analysis works offline after installation. The second command regenerates th
 
 ## Attribution
 
-Flight data come from the US Bureau of Transportation Statistics, Reporting Carrier On-Time Performance. Airport locations come from OurAirports. Time zone identifiers were assigned from coordinates using `timezonefinder` 6.5.9, based on [Timezone Boundary Builder](https://github.com/evansiroky/timezone-boundary-builder) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [repository licence](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/blob/v2.0.0/LICENSE) applies to the code. Third-party data retain their respective terms.
+Flight data come from the US Bureau of Transportation Statistics, Reporting Carrier On-Time Performance. Airport locations come from OurAirports. Time zone identifiers were assigned from coordinates using `timezonefinder` 6.5.9, based on [Timezone Boundary Builder](https://github.com/evansiroky/timezone-boundary-builder) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [repository licence](LICENSE) applies to the code. Third-party data retain their respective terms.
