@@ -1,11 +1,11 @@
 # Sharing mass flight diversions among alternate airports
 
-Yanhong Lu, Huaiyu Zheng, Zhaoxin Chen, Yuxian Du and Tao Wen
+Yanhong Lu, Huaiyu Zheng, Zhaoxin Chen and Tao Wen
 
-Version [v3.0.0](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/tree/v3.0.0) contains the [processed inputs](data/field/), [analysis and plotting code](src/field/), [routing policies](src/field/routing/) and [results](results/field/) for the comparison. The [v2.0.0 analysis](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/tree/v2.0.0) is documented in [ORIGINAL.md](ORIGINAL.md). The code licence and data sources are described in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+This repository contains the [processed inputs](data/field/), [analysis and plotting code](src/field/), [routing policies](src/field/routing/) and [results](results/field/) for the comparison. The [v2.0.0 analysis](https://github.com/Heinrichx26/alternate-airport-diversion-sharing/tree/v2.0.0) is documented in [ORIGINAL.md](ORIGINAL.md). The code licence and data sources are described in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ```text
-git clone --branch v3.0.0 --depth 1 https://github.com/Heinrichx26/alternate-airport-diversion-sharing.git
+git clone --depth 1 https://github.com/Heinrichx26/alternate-airport-diversion-sharing.git
 cd alternate-airport-diversion-sharing
 ```
 
