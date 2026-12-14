@@ -1,0 +1,89 @@
+{
+  "settings": {
+    "speed": 1,
+    "power": 5,
+    "rank": 2,
+    "sparse": 3,
+    "reusable": 4,
+    "linear_tuned": [
+      50,
+      0,
+      15,
+      "prior_only"
+    ],
+    "pair_tuned": [
+      20,
+      0,
+      15,
+      "full"
+    ],
+    "direct_tuned": [
+      15,
+      1200,
+      15,
+      "direct"
+    ],
+    "insertion": [
+      15,
+      1800,
+      0,
+      "full"
+    ],
+    "greedy": 2,
+    "protection": 2,
+    "reservations": 2,
+    "limited_direct": [
+      15,
+      300,
+      15,
+      "direct"
+    ],
+    "limited_full": [
+      15,
+      600,
+      15,
+      "full"
+    ]
+  },
+  "advice": [
+    2,
+    2
+  ],
+  "curves": {
+    "2": [
+      [
+        2,
+        1,
+        1
+      ],
+      0.5,
+      0.5
+    ],
+    "4": [
+      [
+        4,
+        3,
+        2,
+        2,
+        1
+      ],
+      1.0,
+      0.625
+    ],
+    "8": [
+      [
+        8,
+        7,
+        6,
+        5,
+        5,
+        4,
+        3,
+        3,
+        3
+      ],
+      1.0,
+      0.625
+    ]
+  }
+}

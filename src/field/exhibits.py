@@ -21,16 +21,21 @@ def bold(text):
 
 
 def table(name,header,rows,groups=()):
-    content=[r'\begin{tabular}{@{}l'+'r'*(len(header)-1)+r'@{}}\toprule']
+    wide=SOURCE.parent.name=='Comparative'
+    begin=r'\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l' if wide else r'\begin{tabular}{@{}l'
+    content=[begin+'r'*(len(header)-1)+r'@{}}\toprule']
     if groups:
         width=(len(header)-1)//len(groups)
         content.append(' & '+' & '.join(r'\multicolumn{'+str(width)+'}{c}{'+group+'}' for group in groups)+r'\\')
         content.append(''.join(r'\cmidrule(lr){'+str(2+index*width)+'-'+str(1+(index+1)*width)+'}' for index in range(len(groups))))
     content.append(' & '.join(header)+r'\\\midrule')
-    for row in rows:
+    breaks={'expanded':[4,8], 'judge':[4,8], 'grid':[4,8], 'windows':[5], 'joint':[3], 'flow':[6], 'order':[2,4,6]}
+    for index,row in enumerate(rows):
         assert len(row)==len(header)
+        if wide and index in breaks.get(name,[]):
+            content.append(r'\addlinespace[2pt]')
         content.append(' & '.join(str(cell) for cell in row)+r'\\')
-    content.append(r'\bottomrule\end{tabular}')
+    content.append(r'\bottomrule\end{tabular*}' if wide else r'\bottomrule\end{tabular}')
     (SOURCE/'tables'/f'{name}.tex').write_text('\n'.join(content)+'\n',encoding='utf-8')
 
 
@@ -119,10 +124,14 @@ def visuals(target):
     return raw,effects,contrast
 
 
-def generate(target,smoke):
+def generate(target,smoke,render=True):
     for sub in ['tables','figures']:
         (SOURCE/sub).mkdir(parents=True,exist_ok=True)
-    raw,effects,contrast=visuals(target)
+    if render:
+        raw,effects,contrast=visuals(target)
+    else:
+        effects=changes(pd.read_csv(target/'policies.csv'))
+        contrast=pd.read_csv(target/'contrasts.csv').set_index(['cluster','first','second','measure'])
     if smoke:
         print('Figure smoke passed')
         return
@@ -210,7 +219,12 @@ def generate(target,smoke):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--smoke',action='store_true')
+    parser.add_argument('--changes-only',action='store_true')
     args=parser.parse_args()
-    if args.smoke:
-        SOURCE=OUT/'preview'
-    generate(OUT/('check_run' if args.smoke else 'test_run'),args.smoke)
+    if args.changes_only:
+        target=OUT/'test_run'
+        changes(pd.read_csv(target/'policies.csv')).to_csv(target/'changes.csv')
+    else:
+        if args.smoke:
+            SOURCE=OUT/'preview'
+        generate(OUT/('check_run' if args.smoke else 'test_run'),args.smoke)

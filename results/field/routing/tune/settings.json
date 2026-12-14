@@ -1,0 +1,38 @@
+{
+  "limits": {
+    "time": -3.0994056801038563,
+    "pairs": -0.4002961144012711,
+    "moved": 37.85930954788386
+  },
+  "settings": {
+    "speed": 1,
+    "power": 5,
+    "rank": 2,
+    "sparse": 3,
+    "reusable": 4,
+    "linear_tuned": [
+      50,
+      0,
+      15,
+      "prior_only"
+    ],
+    "pair_tuned": [
+      20,
+      0,
+      15,
+      "full"
+    ],
+    "direct_tuned": [
+      15,
+      1200,
+      15,
+      "direct"
+    ],
+    "insertion": [
+      15,
+      1800,
+      0,
+      "full"
+    ]
+  }
+}
